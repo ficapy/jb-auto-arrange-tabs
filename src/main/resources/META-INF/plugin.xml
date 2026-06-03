@@ -1,0 +1,24 @@
+<idea-plugin>
+    <id>io.github.autoarrangetabs</id>
+    <name>Auto Arrange Tabs</name>
+    <vendor>Auto Arrange Tabs Contributors</vendor>
+
+    <description><![CDATA[
+        Automatically moves the active editor tab to the left side of the current editor split after a configurable delay.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable
+                parentId="tools"
+                instance="io.github.autoarrangetabs.AutoArrangeTabsConfigurable"
+                displayName="Auto Arrange Tabs"/>
+    </extensions>
+
+    <projectListeners>
+        <listener
+                class="io.github.autoarrangetabs.AutoArrangeTabsFileEditorListener"
+                topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+    </projectListeners>
+</idea-plugin>
