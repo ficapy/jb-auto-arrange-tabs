@@ -7,11 +7,13 @@ import com.intellij.openapi.project.Project
 import com.intellij.ui.tabs.JBTabsEx
 import com.intellij.ui.tabs.TabInfo
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 
 /**
  * 项目级运行时 Module。
@@ -35,12 +37,20 @@ class AutoArrangeTabsProjectService(
         arrangeJob?.cancel()
 
         val delayMillis = AutoArrangeTabsSettings.getInstance().millis.toLong()
-        arrangeJob = coroutineScope.launch {
-            delay(delayMillis)
-            withContext(Dispatchers.EDT) {
-                arrangeSelectedTab()
+        val job = coroutineScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                delay(delayMillis)
+                withContext(Dispatchers.EDT) {
+                    arrangeSelectedTab()
+                }
+            } finally {
+                if (arrangeJob === coroutineContext[Job]) {
+                    arrangeJob = null
+                }
             }
         }
+        arrangeJob = job
+        job.start()
     }
 
     /**
